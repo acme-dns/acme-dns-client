@@ -23,6 +23,7 @@ func main() {
 	checkFlags.BoolVar(&conf.Verbose, "v", false, "Verbose output")
 	checkFlags.BoolVar(&conf.Debug, "vv", false, "Very verbose (DEBUG) output")
 	checkFlags.StringVar(&conf.DNSServer, "ns", "1.1.1.1:53", "Fallback DNS server and port to use for lookups")
+	checkFlags.BoolVar(&conf.ForceFallback, "ffb", false, "Force use of the fallback server")
 	checkFlags.StringVar(&conf.Domain, "d", "", "Target domain name")
 
 	checkFlags.Usage = FSUsage(checkFlags)

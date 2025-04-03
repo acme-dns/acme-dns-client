@@ -51,13 +51,13 @@ func (c *AcmednsClient) ConfigurationState(domain string) ConfigurationState {
 	var err error
 
 	// Populate CNAME record information
-	cstate.CNAME, err = dnsc.GetCNAME(domain)
+	cstate.CNAME, err = dnsc.GetCNAME(domain, c.Config.ForceFallback)
 	if err != nil {
 		c.Verbose(fmt.Sprintf("%s", err))
 	}
 
 	// Populate CAA record information
-	cstate.CAA, err = dnsc.GetCAA(domain)
+	cstate.CAA, err = dnsc.GetCAA(domain, c.Config.ForceFallback)
 	if err != nil {
 		c.Verbose(fmt.Sprintf("%s", err))
 	}
