@@ -17,7 +17,7 @@ func (c *AcmednsClient) List() {
 		fmt.Printf("Number of acme-dns accounts found on this system: %d\nPerforming CNAME checks...\n\n", len(adnsAccts))
 		for d, acct := range adnsAccts {
 			dnsc := dnsclient.NewDNSClient(c.Config.DNSServer)
-			cname, err := dnsc.GetCNAME(d)
+			cname, err := dnsc.GetCNAME(d, c.Config.ForceFallback)
 			if err != nil {
 				errored = append(errored, fmt.Sprintf("%s (%s)", d, err))
 			} else if cname.CorrectTarget(acct.FullDomain) {

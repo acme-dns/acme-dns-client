@@ -75,7 +75,7 @@ func (c *AcmednsClient) monitorCAARecordChange(domain string) bool {
 	fmt.Printf("Querying the authoritative nameserver every 15 seconds.\n\n")
 	dnsc := dnsclient.NewDNSClient(c.Config.DNSServer)
 	for {
-		newcaa, err := dnsc.GetCAA(domain)
+		newcaa, err := dnsc.GetCAA(domain, c.Config.ForceFallback)
 		if err != nil && err != dnsclient.ErrCAARecordNotFound {
 			PrintError(fmt.Sprintf("Caught an error while trying to query for CAA record: %s", err), 0)
 			return false
@@ -96,13 +96,13 @@ func (c *AcmednsClient) monitorCNAMERecordChange(domain string, target string) b
 	fmt.Printf("Waiting for CNAME record to be set up for domain %s\n", domain)
 	fmt.Printf("Querying the authoritative nameserver every 15 seconds.\n\n")
 	dnsc := dnsclient.NewDNSClient(c.Config.DNSServer)
-	oldcname, err := dnsc.GetCNAME(domain)
+	oldcname, err := dnsc.GetCNAME(domain, c.Config.ForceFallback)
 	if err != nil && err != dnsclient.ErrCNAMERecordNotFound {
 		PrintError(fmt.Sprintf("Caught an error while trying to query for CNAME record: %s", err), 0)
 		return false
 	}
 	for {
-		cname, err := dnsc.GetCNAME(domain)
+		cname, err := dnsc.GetCNAME(domain, c.Config.ForceFallback)
 		if err != nil && err != dnsclient.ErrCNAMERecordNotFound {
 			PrintError(fmt.Sprintf("Caught an error while trying to query for CNAME record: %s", err), 0)
 			return false

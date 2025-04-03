@@ -30,7 +30,7 @@ func (r *CNAMERecord) CorrectTarget(acmednsdomain string) bool {
 }
 
 //GetCNAME fetches the CNAME for ACME "magic" subdomain _acme-challenge for a domain
-func (c *Client) GetCNAME(domain string) (CNAMERecord, error) {
+func (c *Client) GetCNAME(domain string, forcefallback bool) (CNAMERecord, error) {
 	domain = "_acme-challenge." + domain
 	msg := new(dns.Msg)
 	msg.SetQuestion(dns.Fqdn(domain), dns.TypeCNAME)
@@ -38,6 +38,9 @@ func (c *Client) GetCNAME(domain string) (CNAMERecord, error) {
 	ns, err := c.GetAuthoritativeNS(domain)
 	if err != nil {
 		// Fallback to default nameserver
+		ns = c.Server
+	}
+	if forcefallback {
 		ns = c.Server
 	}
 	in, err := dns.Exchange(msg, ns)

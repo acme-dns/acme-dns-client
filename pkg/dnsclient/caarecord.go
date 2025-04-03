@@ -46,9 +46,9 @@ func (c *CAARecord) IsSet() bool {
 
 //CheckCAA performs checks to CAA records in order to determine if the domain has a CAA record and if the CAA
 //record includes AccountURI parameter.
-func (c *Client) CheckCAA(domain string) (CAACheckResult, error) {
+func (c *Client) CheckCAA(domain string, forcefallback bool) (CAACheckResult, error) {
 	var check = CAACheckResult{}
-	records, err := c.GetCAA(domain)
+	records, err := c.GetCAA(domain, forcefallback)
 	if err != nil {
 		return check, err
 	}
@@ -64,7 +64,7 @@ func (c *Client) CheckCAA(domain string) (CAACheckResult, error) {
 }
 
 //GetCAA fetches the CAA records for a domain
-func (c *Client) GetCAA(domain string) ([]CAARecord, error) {
+func (c *Client) GetCAA(domain string, forcefallback bool) ([]CAARecord, error) {
 	records := []CAARecord{}
 	msg := new(dns.Msg)
 	msg.SetQuestion(dns.Fqdn(domain), dns.TypeCAA)
@@ -73,6 +73,9 @@ func (c *Client) GetCAA(domain string) ([]CAARecord, error) {
 	ns, err := c.GetAuthoritativeNS(domain)
 	if err != nil {
 		// Fallback to default nameserver
+		ns = c.Server
+	}
+	if forcefallback {
 		ns = c.Server
 	}
 	in, err := dns.Exchange(msg, ns)

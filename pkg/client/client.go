@@ -14,6 +14,7 @@ type Config struct {
 	Server string
 	AllowList string
 	DNSServer string
+	ForceFallback bool
 	Dangerous bool
 }
 
