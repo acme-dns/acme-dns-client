@@ -50,6 +50,10 @@ active Certbot configuration (created in step 1)
 
 `acme-dns-client` will monitor the DNS record changes to ensure they are set up correctly.
 
+To register from a script, add `-no-prompt`. Every prompt is answered "no" without reading stdin, so the CNAME record
+to create is printed and the command exits instead of waiting for it. `register` exits non-zero if the account can't be
+registered or saved.
+
 ### 3. Run Certbot to obtain a new certificate
 
 ```

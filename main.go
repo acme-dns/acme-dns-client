@@ -37,6 +37,8 @@ func main() {
 		"https://auth.acme-dns.io", "Acme-dns server instance to use")
 	registerFlags.StringVar(&conf.AllowList, "allow", "",
 		"Comma separated allowlist of CIDR masks that are allowed use this acme-dns account. (Default: allow from all)")
+	registerFlags.BoolVar(&client.NoPrompt, "no-prompt", false,
+		"Answer no to every prompt without reading stdin, for use from scripts")
 
 	registerFlags.Usage = FSUsage(registerFlags)
 
