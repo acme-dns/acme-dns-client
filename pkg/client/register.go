@@ -92,7 +92,7 @@ func (c *AcmednsClient) Register() {
 		newAccount, err := client.RegisterAccount(allowFrom)
 		if err != nil {
 			PrintError(fmt.Sprintf("%s", err), 0)
-			return
+			os.Exit(1)
 		}
 
 		cstate.Account = newAccount
@@ -100,14 +100,14 @@ func (c *AcmednsClient) Register() {
 		err = c.Storage.Put(c.Config.Domain, cstate.Account)
 		if err != nil {
 			PrintError(fmt.Sprintf("%s", err), 0)
-			return
+			os.Exit(1)
 		}
 
 		c.Debug("Saving the acme-dns account storage to disk")
 		err = c.Storage.Save()
 		if err != nil {
 			PrintError(fmt.Sprintf("%s", err), 0)
-			return
+			os.Exit(1)
 		}
 		PrintSuccess(fmt.Sprintf("New acme-dns account for domain %s successfully registered!\n", c.Config.Domain), 0)
 	}

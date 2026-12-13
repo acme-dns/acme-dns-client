@@ -3,6 +3,7 @@ package client
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 	"time"
@@ -55,14 +56,32 @@ func PrintDebug(input string, offset int) {
 	fmt.Printf("%s%s %s\n", padding, debugMarker(), input)
 }
 
+// NoPrompt makes YesNoPrompt answer no to every question without reading
+// stdin. register sets it with -no-prompt.
+var NoPrompt bool
+
+// promptInput is where YesNoPrompt reads answers from. Tests replace it.
+var promptInput io.Reader = os.Stdin
+
+// YesNoPrompt asks a yes/no question and returns defVal for an empty answer.
+// If stdin reaches EOF before an answer it returns false, not the default, so
+// an unattended run without -no-prompt can't start a wizard that waits for a
+// DNS change indefinitely.
 func YesNoPrompt(question string, defVal bool) bool {
-	reader := bufio.NewReader(os.Stdin)
+	if NoPrompt {
+		return false
+	}
+	reader := bufio.NewReader(promptInput)
 	if defVal {
 		fmt.Printf("%s [Y/n]: ", question)
 	} else {
 		fmt.Printf("%s [y/N]: ", question)
 	}
-	inp, _ := reader.ReadString('\n')
+	inp, err := reader.ReadString('\n')
+	if err != nil && inp == "" {
+		fmt.Println()
+		return false
+	}
 	inp = strings.TrimSpace(inp)
 	if strings.ToLower(inp) == "y" {
 		return true
